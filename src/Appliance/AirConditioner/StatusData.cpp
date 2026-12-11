@@ -20,7 +20,10 @@ void StatusData::setTargetTemp(float temp) {
   uint8_t integer = tmp / 4;
   this->m_setValue(18, integer - 12, 31);
   integer -= 16;
-  if (integer < 1 || integer > 14)
+  // The old field holds 0 to 15 for 16 to 31 degrees. 0 was refused, so 16 was stored as 17 in this
+  // field, and a unit that fills only this field in its reply reported 17 for 16. A value below 16
+  // wraps to a large number here and is still refused.
+  if (integer > 14)
     integer = 1;
   this->m_setValue(2, ((tmp & 2) << 3) | integer, 31);
 }
