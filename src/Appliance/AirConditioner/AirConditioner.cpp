@@ -79,6 +79,12 @@ void AirConditioner::control(const Control &control) {
     status.setTargetTemp(control.targetTemp.value());
   }
   if (hasUpdate) {
+    // The status copied above holds the target as the unit last reported it. A unit at 16 degrees
+    // reports 17 in the old field, and when a command leaves the new field empty it takes its
+    // target from the old one. So a power command alone moved a 16 degree target to 17. Every
+    // command states the target it knows.
+    if (!control.targetTemp.hasUpdate(this->m_targetTemp) && this->m_targetTemp >= 16.0F)
+      status.setTargetTemp(this->m_targetTemp);
     this->m_sendControl = true;
     status.setMode(mode);
     status.setPreset(preset);
